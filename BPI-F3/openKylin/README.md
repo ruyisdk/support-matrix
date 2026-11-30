@@ -1,38 +1,40 @@
 ---
 sys: openkylin
-sys_ver: 2.0-SP1
+sys_ver: 2.0-SP2
 sys_var: null
 
 status: good
-last_update: 2025-01-20
+last_update: 2026-11-30
 ---
 
-# openKylin v2.0 SP1 Banana Pi BPI-F3 Test Report
+# openKylin v2.0 SP2 Banana Pi BPI-F3 Test Report
 
 ## Test Environment
 
 ### System Information
 
-- System Version: openKylin v2.0-SP1
-- Download Link: [https://www.openkylin.top/downloads/index.html](https://www.openkylin.top/downloads/index.html) **Choose k1 version**
-- Reference Installation Document: [https://docs.openkylin.top/en/01_%E5%AE%89%E8%A3%85%E5%8D%87%E7%BA%A7%E6%8C%87%E5%8D%97/%E5%9C%A8riscv%E4%B8%8A%E5%AE%89%E8%A3%85/%E5%9C%A8SpacemiT_K1%E4%B8%8A%E5%AE%89%E8%A3%85openKylin](https://docs.openkylin.top/en/01_%E5%AE%89%E8%A3%85%E5%8D%87%E7%BA%A7%E6%8C%87%E5%8D%97/%E5%9C%A8riscv%E4%B8%8A%E5%AE%89%E8%A3%85/%E5%9C%A8SpacemiT_K1%E4%B8%8A%E5%AE%89%E8%A3%85openKylin)
+- System Version: openKylin 2.0-SP2
+- Download Link: https://releases.openkylin.top/2.0-SP2/openKylin-Embedded-V2.0-SP2-Release-spacemit-k1-riscv64.img.xz
+- Reference Installation Document: https://www.bit-brick.com/2025/08/29/installing-openkylin-on-k1/
 
 ### Hardware Information
 
-- Banana Pi BPI-F3
+- Banana Pi BPI-F3 (4 GB RAM)
 - Power Adapter
-- A microSD Card
+- A 32 GB microSD Card
 - A USB to UART Debugger
+- An HDMI Monitor
+- An HDMI Cable
 
 ## Installation Steps
 
 ### Flashing the Image (SD Card)
 
-After downloading and extracting the image, use `dd` to flash the image to the microSD card.
+Download and extract the image, unmount the SD card partitions, then flash it. Replace `/dev/sdX` with the SD card device.
 
 ```bash
-xz -d openKylin-Embedded-V2.0-SP1-spacemit-k1-riscv64.img
-sudo dd if=openKylin-Embedded-V2.0-SP1-spacemit-k1-riscv64.img of=/dev/your-device bs=4M status=progress
+xz -kd openKylin-Embedded-V2.0-SP2-Release-spacemit-k1-riscv64.img.xz
+sudo dd if=openKylin-Embedded-V2.0-SP2-Release-spacemit-k1-riscv64.img of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 ### Logging into the System
@@ -48,126 +50,106 @@ The system should boot normally and allow login via the onboard serial port.
 
 ## Actual Results
 
-The system booted successfully and login via the onboard serial port was also successful.
+The system booted successfully. Serial login and the HDMI desktop worked.
 
 ### Boot Log
 
-Screen recording (from flashing image to login):
-[![asciicast](https://asciinema.org/a/uUOdR5yUv1cCUAVaLGFl9VORs.svg)](https://asciinema.org/a/uUOdR5yUv1cCUAVaLGFl9VORs)
+Screen recording:
+
+[![asciicast](https://asciinema.org/a/Bf6rhhvd7zWOB3vP.svg)](https://asciinema.org/a/Bf6rhhvd7zWOB3vP)
 
 ```log
-openKylin 2.0 openkylin ttyS0
-
-openkylin login: openkylin
-密码： 
-Welcome to openKylin 2.0 (GNU/Linux 6.1.15 riscv64)
+Welcome to openKylin 2.0 SP2 (GNU/Linux 6.6.63 riscv64)
 
  * Support:        https://openkylin.top
-
-The programs included with the openKylin system are free software;
-the exact distribution terms for each program are described in the
-individual files in /usr/share/doc/*/copyright.
-
-openKylin comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
-applicable law.
-
 You do not have any new mail.
-load environment: QT_ACCESSIBILITY=1
-load environment: PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
-load environment: COGL_DRIVER=gles2
-load environment: GDK_GL=gles
-load environment: XWAYLAND_NO_GLAMOR=1
-load environment: SDL_VIDEODRIVER=wayland
-load environment: MESA_LOADER_DRIVER_OVERRIDE=pvr
-openkylin@openkylin:~$ cat /etc/os-release 
-NAME="openKylin"
-FULL_NAME="openKylin"
-VERSION="2.0 (nile)"
-VERSION_US="2.0 (nile)"
-ID=openkylin
-PRETTY_NAME="openKylin 2.0"
-VERSION_ID="2.0"
-HOME_URL="https://www.openkylin.top/"
-VERSION_CODENAME=nile
-PRODUCT_FEATURES=3
 openkylin@openkylin:~$ uname -a
-Linux openkylin 6.1.15 #1.0.14.1 SMP PREEMPT Fri Aug 30 18:58:33 UTC 2024 riscv64 riscv64 riscv64 GNU/Linux
-openkylin@openkylin:~$ cat /proc/cpuinfo 
-processor       : 0
-hart            : 0
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+Linux openkylin 6.6.63 #2.2~rc3.2 SMP PREEMPT Thu Apr  3 06:53:27 UTC 2025 riscv64 riscv64 riscv64 GNU/Linux
+openkylin@openkylin:~$ cat /proc/cpuinfo
+processor	: 0
+hart		: 0
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
-processor       : 1
-hart            : 1
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+processor	: 1
+hart		: 1
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
-processor       : 2
-hart            : 2
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+processor	: 2
+hart		: 2
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
-processor       : 3
-hart            : 3
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+processor	: 3
+hart		: 3
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
-processor       : 4
-hart            : 4
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+processor	: 4
+hart		: 4
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
-processor       : 5
-hart            : 5
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+processor	: 5
+hart		: 5
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
-processor       : 6
-hart            : 6
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+processor	: 6
+hart		: 6
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
-processor       : 7
-hart            : 7
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_sscofpmf_sstc_svpbmt_zicbom_zicboz_zicbop_zihintpause
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
+processor	: 7
+hart		: 7
+model name	: Spacemit(R) X60
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+uarch		: spacemit,x60
+mvendorid	: 0x710
+marchid		: 0x8000000058000001
+mimpid		: 0x1000000049772200
 
+openkylin@openkylin:~$
 ```
 
-login screen ![login](login.png)
+![Desktop](./desktop.png)
 
 ## Test Criteria
 
