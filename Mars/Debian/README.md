@@ -1,6 +1,7 @@
 ---
 sys: debian
 sys_ver: "13.1"
+sys_var: null
 provider: Community
 status: basic
 last_update: 2025-09-14
