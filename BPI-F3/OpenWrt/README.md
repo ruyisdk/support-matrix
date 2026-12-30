@@ -1,10 +1,10 @@
 ---
 sys: openwrt
-sys_ver: 23.05.2
+sys_ver: "SNAPSHOT r39914-218fac3ebf"
 sys_var: null
 
 status: basic
-last_update: 2024-10-31
+last_update: 2026-12-30
 ---
 
 # OpenWrt Banana Pi BPI-F3 Test Report
@@ -13,9 +13,9 @@ last_update: 2024-10-31
 
 ### System Information
 
-- System version: v23.05.2
-- Download Links: https://archive.spacemit.com/openwrt/releases/bl-v2.0.y/targets/spacemit/DEVICE_debX/
-- Reference Installation Document: https://bianbu-linux.spacemit.com/openwrt-docs/
+- System version: OpenWrt SNAPSHOT r39914-218fac3ebf
+- Download Links: [microSD card image](https://downloads.openwrt.org/snapshots/targets/spacemit/k1/openwrt-spacemit-k1-generic-erofs-sdcard.img.gz), [SHA-256 checksums](https://downloads.openwrt.org/snapshots/targets/spacemit/k1/sha256sums)
+- Reference Installation Document: [OpenWrt SD card installation for SpacemiT K1](https://github.com/openwrt/openwrt/commit/425ca99108b15ffd893d758a5500b0f8ec54724b)
 
 ### Hardware Information
 
@@ -28,21 +28,27 @@ last_update: 2024-10-31
 
 ### Flashing the Image (SD Card)
 
-**Please make sure to choose the file ending with `.img`**
-After downloading and extracting the image, use `dd` to flash the image to the microSD card.
+The SNAPSHOT image and checksum list change with each build. The SHA-256 checksums below apply only to the tested build, `r39914-218fac3ebf`.
+
+On a Linux host, download the image and unmount any mounted partitions on the microSD card. Replace `/dev/sdX` with the device path for the entire card. Flashing overwrites the data on the card.
 
 ```bash
-unzip openwrt-spacemit-k1-sbc-debX-ext4-pack-sdcard.img	
-sudo dd if=/path/to/openwrt-spacemit-k1-sbc-debX-ext4-pack-sdcard.img of=/dev/your-device bs=1M status=progress
+img=openwrt-spacemit-k1-generic-erofs-sdcard.img
+echo "c3b0fd240c1518c9a0990d0ad029d0ce2a0dfecd0884500d7a896772e54d4aa1  $img.gz" | sha256sum -c - &&
+    (gzip -dc "$img.gz" > "$img" || test "$?" -eq 2) &&
+    echo "3e4010ca60e53e02bb885bd49375c2bebeab502998d431998782607657fd3264  $img" | sha256sum -c - &&
+    sudo dd if="$img" of=/dev/sdX bs=4M status=progress conv=fsync
 ```
+
+OpenWrt appends image metadata to the compressed data, so `gzip` may report `trailing garbage ignored` (exit code 2). The commands above verify both the archive and the decompressed image before writing to the card.
 
 ### Logging into the System
 
-Logging into the system via the serial port.
+With the board powered off, insert the microSD card and connect the USB to UART debugger. Set the serial port to 115200 baud, 8N1, with no flow control.
 
 Default User: root
 
-Just hit enter to get the terminal, no password needed.
+Power on the board. When `Please press Enter to activate this console.` appears, press Enter to open a shell without a password.
 
 ## Expected Results
 
@@ -50,15 +56,18 @@ The system should boot normally and allow login via the onboard serial port.
 
 ## Actual Results
 
-The system booted successfully and login via the onboard serial port was also successful.
+The system booted from the microSD card and the shell was accessible over the serial port.
 
 ### Boot Log
 
-Screen recording (from flashing image to login):
-[![asciicast](https://asciinema.org/a/GIXOjwvF9xWis4e4FdqfwcVdL.svg)](https://asciinema.org/a/GIXOjwvF9xWis4e4FdqfwcVdL)
+Boot recording
+
+[![asciicast](https://asciinema.org/a/HKHsFjYaU7TFVsd2.svg)](https://asciinema.org/a/HKHsFjYaU7TFVsd2)
+
+Boot log excerpt
 
 ```log
-BusyBox v1.36.1 (2024-09-06 06:55:32 UTC) built-in shell (ash)
+BusyBox v1.38.0 (2026-05-13 02:19:59 UTC) built-in shell (ash)
 
   _______                     ________        __
  |       |.-----.-----.-----.|  |  |  |.----.|  |_
@@ -66,110 +75,40 @@ BusyBox v1.36.1 (2024-09-06 06:55:32 UTC) built-in shell (ash)
  |_______||   __|_____|__|__||________||__|  |____|
           |__| W I R E L E S S   F R E E D O M
  -----------------------------------------------------
- OpenWrt SNAPSHOT, r26937-1b71f3186a
+ OpenWrt SNAPSHOT, r39914-218fac3ebf
  -----------------------------------------------------
-=== WARNING! =====================================
-There is no root password defined on this device!
-Use the "passwd" command to set up a new password
-in order to prevent unauthorized SSH logins.
---------------------------------------------------
-
-root@OpenWrt:/# uname -a
-Linux OpenWrt 6.6.36 #0 SMP PREEMPT Fri Sep  6 06:55:32 2024 riscv64 GNU/Linux
-
-root@OpenWrt:/# cat /etc/os-release 
-NAME="OpenWrt"
-VERSION="SNAPSHOT"
-ID="openwrt"
-ID_LIKE="lede openwrt"
-PRETTY_NAME="OpenWrt SNAPSHOT"
-VERSION_ID="snapshot"
-HOME_URL="https://openwrt.org/"
-BUG_URL="https://bugs.openwrt.org/"
-SUPPORT_URL="https://forum.openwrt.org/"
-BUILD_ID="r26937-1b71f3186a"
-OPENWRT_BOARD="spacemit/k1-sbc"
-OPENWRT_ARCH="riscv64_riscv64"
-OPENWRT_TAINTS=""
-OPENWRT_DEVICE_MANUFACTURER="OpenWrt"
-OPENWRT_DEVICE_MANUFACTURER_URL="https://openwrt.org/"
-OPENWRT_DEVICE_PRODUCT="Generic"
-OPENWRT_DEVICE_REVISION="v0"
-OPENWRT_RELEASE="OpenWrt SNAPSHOT r26937-1b71f3186a"
-
-root@OpenWrt:/# cat /proc/cpuinfo 
-processor       : 0
-hart            : 0
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
-processor       : 1
-hart            : 1
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
-processor       : 2
-hart            : 2
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
-processor       : 3
-hart            : 3
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
-processor       : 4
-hart            : 4
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
-processor       : 5
-hart            : 5
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
-processor       : 6
-hart            : 6
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
-processor       : 7
-hart            : 7
-model name      : Spacemit(R) X60
-isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sst
-mmu             : sv39
-mvendorid       : 0x710
-marchid         : 0x8000000058000001
-mimpid          : 0x1000000049772200
-
+...
+root@OpenWrt:~# uname -a
+Linux OpenWrt 6.18.71 #0 SMP Tue Dec 29 22:17:16 2026 riscv64 GNU/Linux
+root@OpenWrt:~# cat /etc/openwrt_release
+DISTRIB_ID='OpenWrt'
+DISTRIB_RELEASE='SNAPSHOT'
+DISTRIB_REVISION='r39914-218fac3ebf'
+DISTRIB_TARGET='spacemit/k1'
+DISTRIB_ARCH='riscv64_generic'
+DISTRIB_DESCRIPTION='OpenWrt SNAPSHOT r39914-218fac3ebf'
+DISTRIB_TAINTS=''
+root@OpenWrt:~# ubus call system board
+{
+	"kernel": "6.18.71",
+	"hostname": "OpenWrt",
+	"system": "RISC-V (rv64imafdcv zicbom zicbop zicboz zicntr zicond zicsr zifencei zihintpause zihpm zaamo zalrsc zfh zca zcd zba zbb zbc zbs zkt zve32f zve32x zve64d zve64f zve64x zvfh zvkt sscofpmf sstc svinval svnapot svpbmt)",
+	"model": "Banana Pi BPI-F3",
+	"board_name": "bananapi,bpi-f3",
+	"rootfs_type": "erofs",
+	"image_type": "sdcard",
+	"release": {
+		"distribution": "OpenWrt",
+		"version": "SNAPSHOT",
+		"firmware_url": "https://downloads.openwrt.org/",
+		"revision": "r39914-218fac3ebf",
+		"target": "spacemit/k1",
+		"manufacturer": "OpenWrt",
+		"description": "OpenWrt SNAPSHOT r39914-218fac3ebf",
+		"builddate": "1798582636"
+	}
+}
+root@OpenWrt:~#
 ```
 
 ## Test Criteria
